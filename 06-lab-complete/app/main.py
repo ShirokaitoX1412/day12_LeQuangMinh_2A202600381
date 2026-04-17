@@ -31,8 +31,58 @@ import uvicorn
 
 from app.config import settings
 
-# Mock LLM (thay bằng OpenAI/Anthropic khi có API key)
-from utils.mock_llm import ask as llm_ask
+# Mock LLM function (thay bằng OpenAI/Anthropic khi có API key)
+def llm_ask(question: str, model: str = "gpt-4o-mini") -> str:
+    """Simulate LLM response with realistic delay."""
+    import random
+    import time
+    
+    time.sleep(random.uniform(0.1, 0.3))  # Simulate API latency
+    
+    question_lower = question.lower()
+    
+    # Predefined response patterns
+    if "hello" in question_lower or "hi" in question_lower:
+        responses = [
+            "Hello! How can I help you today?",
+            "Hi there! What can I do for you?",
+            "Hello! I'm ready to assist you."
+        ]
+    elif "how are you" in question_lower:
+        responses = [
+            "I'm doing well, thank you! How can I assist you?",
+            "I'm functioning properly and ready to help!",
+            "All systems operational. How may I help you?"
+        ]
+    elif "weather" in question_lower:
+        responses = [
+            "I don't have access to real-time weather data, but you can check your local weather service.",
+            "Weather information requires external APIs. Please check a weather app.",
+            "I can't provide current weather data without internet access."
+        ]
+    elif "code" in question_lower or "programming" in question_lower:
+        responses = [
+            "I can help with programming questions! What specific issue are you facing?",
+            "Programming assistance is available. Please share your code or question.",
+            "I'd be happy to help with coding. What language are you working with?"
+        ]
+    elif "thank" in question_lower:
+        responses = [
+            "You're welcome! Is there anything else I can help you with?",
+            "Glad I could help! Feel free to ask more questions.",
+            "My pleasure! Let me know if you need further assistance."
+        ]
+    else:
+        # Generic responses for other questions
+        responses = [
+            "That's an interesting question. Let me think about it...",
+            "I understand your query. Here's what I can tell you...",
+            "Based on my knowledge, I can provide this information...",
+            "Let me help you with that question.",
+            "I can assist you with this topic."
+        ]
+    
+    return random.choice(responses)
 
 # ─────────────────────────────────────────────────────────
 # Logging — JSON structured

@@ -1,4 +1,6 @@
-#  Code Lab: Deploy Your AI Agent to Production
+cd 01-localhost-vs-production/develop
+pip install -r requirements.txt
+python app.py#  Code Lab: Deploy Your AI Agent to Production
 
 > **AICB-P1 · VinUniversity 2026**  
 > Thời gian: 3-4 giờ | Độ khó: Intermediate
@@ -87,12 +89,24 @@ python app.py
 
 Test:
 ```bash
+# Test basic endpoint
+curl http://localhost:8000/
+
+# Test agent endpoint  
 curl http://localhost:8000/ask -X POST \
   -H "Content-Type: application/json" \
   -d '{"question": "Hello"}'
 ```
 
-**Quan sát:** Nó chạy! Nhưng có production-ready không?
+**✅ Quan sát:** Nó chạy! Nhưng có production-ready không?
+
+**❌ KHÔNG production-ready vì:**
+- **Hardcode secrets** → security risk nếu push lên GitHub
+- **Không có health checks** → platform không biết khi nào restart container
+- **Port cố định** → không linh hoạt khi deploy lên cloud
+- **Print() thay vì JSON logging** → khó monitor với log aggregator
+- **Chỉ bind localhost** → không chạy được trong container
+- **Không graceful shutdown** → có thể mất requests đang xử lý
 
 ###  Exercise 1.3: So sánh với advanced version
 
@@ -105,19 +119,43 @@ python app.py
 
 **Nhiệm vụ:** So sánh 2 files `app.py`. Điền vào bảng:
 
+✅ **Bảng so sánh hoàn chỉnh:**
+
 | Feature | Basic | Advanced | Tại sao quan trọng? |
 |---------|-------|----------|---------------------|
-| Config | Hardcode | Env vars | ... |
-| Health check |  |  | ... |
-| Logging | print() | JSON | ... |
-| Shutdown | Đột ngột | Graceful | ... |
+| **Config** | Hardcode | Env vars (`settings.port`) | Dễ deploy nhiều môi trường mà không đổi code |
+| **Health check** | Không có | `/health`, `/ready` | Platform biết khi nào container còn sống & sẵn sàng |
+| **Logging** | Print() | JSON structured logging | Dễ parse với log aggregator (Datadog, Loki) |
+| **Shutdown** | Đột ngột | Graceful shutdown với SIGTERM | Hoàn thành requests hiện tại trước khi tắt |
+| **Port binding** | localhost:8000 | 0.0.0.0:PORT | Chạy được trong container, nhận traffic từ bên ngoài |
+| **Security** | Log secrets | Không log secrets | Bảo vệ thông tin nhạy cảm |
+| **CORS** | Không config | Có middleware | Kiểm soát origins được phép truy cập |
+| **Error handling** | Basic | HTTPException với status code | Response chuẩn RESTful |
+| **Lifespan** | Không có | Startup/shutdown hooks | Khởi tạo & cleanup resources đúng cách |
+
+**Test các endpoint nâng cao:**
+```bash
+# Health check
+curl http://localhost:8000/health
+
+# Readiness check  
+curl http://localhost:8000/ready
+
+# Root endpoint
+curl http://localhost:8000/
+```
 
 ###  Checkpoint 1
 
-- [ ] Hiểu tại sao hardcode secrets là nguy hiểm
-- [ ] Biết cách dùng environment variables
-- [ ] Hiểu vai trò của health check endpoint
-- [ ] Biết graceful shutdown là gì
+✅ **Đã hoàn thành!**
+
+Bạn đã học được:
+- **Tại sao hardcode secrets là nguy hiểm** - Có thể bị leak trên GitHub, ai cũng thấy được
+- **Cách dùng environment variables** - Config linh hoạt cho từng môi trường (dev, staging, prod)
+- **Vai trò của health check endpoint** - Platform biết khi nào container còn sống & sẵn sàng nhận traffic
+- **Graceful shutdown là gì** - Cho phép hoàn thành requests hiện tại trước khi tắt container
+
+**✅ Kết luận:** Version basic "chạy được" nhưng KHÔNG production-ready vì thiếu security, monitoring, và scalability.
 
 ---
 

@@ -1,0 +1,4 @@
+# File: d:\source\CyRadar\2A202600381-LeQuangMinh\day12_LeQuangMinh_2A202600381\03-cloud-deployment\render\requirements.txt
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
